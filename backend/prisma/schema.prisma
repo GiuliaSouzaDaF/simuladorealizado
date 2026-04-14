@@ -1,0 +1,59 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["relationJoins"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = "postgresql://postgres:senai@127.0.0.1:5432/clinicadb"
+}
+
+// Tabela usuario
+model Usuario {
+  id         Int          @id @default(autoincrement())
+  nome       String
+  email      String       @unique
+  senha      String
+  cargo      String
+  token      Token[]
+
+  @@map("usuario")
+}
+
+
+model Consulta {
+  id                    Int      @id @default(autoincrement())
+  motivo                String
+  data_consulta         DateTime
+  observacoes           String
+  paciente_id           Int
+  paciente              Paciente @relation(fields: [paciente_id], references: [id])
+
+  @@map("consulta")
+}
+
+model Paciente {
+  id              Int          @id @default(autoincrement())
+  nome            String
+  cpf             String
+  telefone        String
+  email           String
+  data_nascimento DateTime
+  sexo            String
+  Consulta        Consulta[]
+  
+
+  @@map("paciente")
+}
+
+model Token {
+  id        Int      @id @default(autoincrement())
+  token     String   @db.VarChar(255)
+  type      String
+  usuarioId Int
+  revoked   Boolean  @default(value: false)
+  expiresAt DateTime
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id])
+
+  @@map("token")
+}
